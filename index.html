@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AeroMedia Player v1.0</title>
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.25);
+            --aero-border: rgba(255, 255, 255, 0.4);
+            --win-blue: #2a73b1;
+        }
+
+        body {
+            /* Classic Win7 Bliss-style wallpaper */
+            background: #004a99 url('https://wallpaperaccess.com/full/1567831.jpg') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            overflow: hidden;
+        }
+
+        /* The Main Aero Window */
+        .aero-window {
+            width: 800px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--aero-border);
+            border-radius: 10px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4), inset 0 0 20px rgba(255,255,255,0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Title Bar */
+        .title-bar {
+            height: 35px;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            background: linear-gradient(to bottom, rgba(255,255,255,0.2), transparent);
+            color: white;
+            font-size: 13px;
+            text-shadow: 0 0 5px rgba(0,0,0,0.8);
+            justify-content: space-between;
+        }
+
+        /* Menu Bar */
+        .menu-bar {
+            background: #f0f0f0;
+            padding: 5px 10px;
+            font-size: 12px;
+            color: #333;
+            border-bottom: 1px solid #ccc;
+        }
+
+        .menu-item { margin-right: 15px; cursor: pointer; }
+        .menu-item:hover { color: var(--win-blue); }
+
+        /* Video Stage */
+        .stage {
+            background: #000;
+            flex-grow: 1;
+            height: 450px;
+            position: relative;
+            margin: 5px;
+            border-radius: 3px;
+            overflow: hidden;
+            box-shadow: inset 0 0 100px rgba(0,0,0,1);
+        }
+
+        video { width: 100%; height: 100%; position: relative; z-index: 1; }
+
+        /* VHS NTSC FX Layers */
+        .vhs-lines {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 1px, rgba(255,255,255,0.03) 2px);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .osd-text {
+            position: absolute;
+            top: 20px; left: 20px;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 18px;
+            z-index: 20;
+            text-shadow: 2px 2px 2px #000;
+        }
+
+        /* Aero Controls */
+        .control-panel {
+            height: 80px;
+            background: linear-gradient(to bottom, #f8f8f8, #c8c8c8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            border-top: 1px solid #999;
+        }
+
+        .play-btn {
+            width: 50px; height: 50px;
+            background: radial-gradient(circle at 30% 30%, #5cbdfa, #1a569d);
+            border: 2px solid white;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex; align-items: center; justify-content: center;
+        }
+
+        .play-btn:active { transform: scale(0.95); }
+
+        .btn-glossy {
+            padding: 6px 15px;
+            background: linear-gradient(to bottom, #fff, #e0e0e0);
+            border: 1px solid #888;
+            border-radius: 3px;
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        /* Credits Overlay */
+        #about-box {
+            display: none;
+            position: absolute;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 300px; padding: 20px; background: white;
+            border: 1px solid #333; box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            z-index: 100; color: black; text-align: center; font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="aero-window">
+    <div class="title-bar">
+        <span>AeroMedia Player - Windows 7 Premium</span>
+        <div>_ ? ?</div>
+    </div>
+
+    <div class="menu-bar">
+        <span class="menu-item">File</span>
+        <span class="menu-item">View</span>
+        <span class="menu-item" onclick="toggleAbout()">About</span>
+    </div>
+
+    <div class="stage">
+        <div class="osd-text" id="osd">VCR READY</div>
+        <video id="v-player"></video>
+        <div class="vhs-lines"></div>
+    </div>
+
+    <div class="control-panel">
+        <label class="btn-glossy">
+            OPEN FILE <input type="file" id="file-up" accept="video/mp4,video/webm" style="display:none">
+        </label>
+
+        <div class="play-btn" onclick="play()">
+            <div style="width:0;height:0;border-top:8px solid transparent;border-bottom:8px solid transparent;border-left:12px solid white;margin-left:4px"></div>
+        </div>
+
+        <button class="btn-glossy" onclick="pause()">PAUSE</button>
+
+        <div style="font-size: 10px; color: #333;">NTSC HI-FI STEREO</div>
+    </div>
+
+    <div id="about-box">
+        <h3 style="margin-top:0">AeroMedia Player v1.0</h3>
+        <p>A Frutiger Aero Revival Project</p>
+        <p><b>Created By:</b> [YOUR NAME HERE]</p>
+        <p><b>Powered By:</b> Gemini AI Engine</p>
+        <button onclick="toggleAbout()">Close</button>
+    </div>
+</div>
+
+<script>
+    const v = document.getElementById('v-player');
+    const osd = document.getElementById('osd');
+    const about = document.getElementById('about-box');
+
+    document.getElementById('file-up').onchange = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            v.src = URL.createObjectURL(file);
+            osd.innerText = "VHS: LOADING...";
+            setTimeout(() => { v.play(); osd.innerText = "PLAY ?"; }, 1500);
+        }
+    };
+
+    function play() { v.play(); osd.innerText = "PLAY ?"; }
+    function pause() { v.pause(); osd.innerText = "PAUSE ||"; }
+    function toggleAbout() { about.style.display = about.style.display === 'block' ? 'none' : 'block'; }
+</script>
+
+</body>
+</html>
